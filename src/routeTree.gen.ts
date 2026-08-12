@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PlayPinRouteImport } from './routes/play.$pin'
 import { Route as QuizzesIndexRouteImport } from './routes/quizzes.index'
 import { Route as QuizzesQuizIdRouteImport } from './routes/quizzes.$quizId'
 import { Route as QuizzesNewRouteImport } from './routes/quizzes.new'
@@ -17,6 +19,16 @@ import { Route as QuizzesNewRouteImport } from './routes/quizzes.new'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayPinRoute = PlayPinRouteImport.update({
+  id: '/play/$pin',
+  path: '/play/$pin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuizzesIndexRoute = QuizzesIndexRouteImport.update({
@@ -37,12 +49,16 @@ const QuizzesNewRoute = QuizzesNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/play/$pin': typeof PlayPinRoute
   '/quizzes/$quizId': typeof QuizzesQuizIdRoute
   '/quizzes/new': typeof QuizzesNewRoute
   '/quizzes/': typeof QuizzesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/play/$pin': typeof PlayPinRoute
   '/quizzes/$quizId': typeof QuizzesQuizIdRoute
   '/quizzes/new': typeof QuizzesNewRoute
   '/quizzes': typeof QuizzesIndexRoute
@@ -50,20 +66,43 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/play/$pin': typeof PlayPinRoute
   '/quizzes/$quizId': typeof QuizzesQuizIdRoute
   '/quizzes/new': typeof QuizzesNewRoute
   '/quizzes/': typeof QuizzesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/quizzes/$quizId' | '/quizzes/new' | '/quizzes/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/play/$pin'
+    | '/quizzes/$quizId'
+    | '/quizzes/new'
+    | '/quizzes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/quizzes/$quizId' | '/quizzes/new' | '/quizzes'
-  id: '__root__' | '/' | '/quizzes/$quizId' | '/quizzes/new' | '/quizzes/'
+  to:
+    | '/'
+    | '/auth'
+    | '/play/$pin'
+    | '/quizzes/$quizId'
+    | '/quizzes/new'
+    | '/quizzes'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/play/$pin'
+    | '/quizzes/$quizId'
+    | '/quizzes/new'
+    | '/quizzes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  PlayPinRoute: typeof PlayPinRoute
   QuizzesQuizIdRoute: typeof QuizzesQuizIdRoute
   QuizzesNewRoute: typeof QuizzesNewRoute
   QuizzesIndexRoute: typeof QuizzesIndexRoute
@@ -76,6 +115,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/play/$pin': {
+      id: '/play/$pin'
+      path: '/play/$pin'
+      fullPath: '/play/$pin'
+      preLoaderRoute: typeof PlayPinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quizzes/': {
@@ -104,6 +157,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  PlayPinRoute: PlayPinRoute,
   QuizzesQuizIdRoute: QuizzesQuizIdRoute,
   QuizzesNewRoute: QuizzesNewRoute,
   QuizzesIndexRoute: QuizzesIndexRoute,
