@@ -141,11 +141,61 @@ export type ApiRoom = {
     correctCount: number;
     incorrectCount: number;
   }[];
+  pendingPlayers?: {
+    _id?: string;
+    name: string;
+    score: number;
+    correctCount: number;
+    incorrectCount: number;
+  }[];
   createdAt: string;
 };
 
-export async function joinRoom(pin: string, name: string) {
+export async function joinRoom(
+  pin: string,
+  name: string
+): Promise<{ status: "approved" | "pending"; room: ApiRoom }> {
   return authFetch("/rooms/join", { method: "POST", body: JSON.stringify({ pin, name }) });
+}
+
+export async function fetchJoinStatus(
+  pin: string,
+  name: string
+): Promise<{ status: "approved" | "pending" | "rejected" | "inactive" }> {
+  return authFetch(`/rooms/${pin}/status?name=${encodeURIComponent(name)}`);
+}
+
+export async function approvePlayer(pin: string, name: string): Promise<void> {
+  return authFetch(`/rooms/${pin}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function rejectPlayer(pin: string, name: string): Promise<void> {
+  return authFetch(`/rooms/${pin}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function deactivateRoom(pin: string): Promise<void> {
+  return authFetch(`/rooms/${pin}/deactivate`, { method: "POST" });
+}
+
+export async function kickPlayer(pin: string, name: string): Promise<void> {
+  return authFetch(`/rooms/${pin}/kick`, {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function reactivateRoom(pin: string): Promise<void> {
+  return authFetch(`/rooms/${pin}/reactivate`, { method: "POST" });
+}
+
+export async function deleteRoom(pin: string): Promise<void> {
+  return authFetch(`/rooms/${pin}`, { method: "DELETE" });
 }
 
 export async function createRoom(quizId: string, pin?: string, maxPlayers?: number) {
@@ -184,4 +234,86 @@ export type ApiUserStats = {
 
 export async function fetchUserStats(): Promise<ApiUserStats> {
   return authFetch("/users/stats");
+}
+
+// ─── Admin API ───────────────────────────────────────────────────────────────
+
+export type AdminDataProfile = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  created_at: string;
+  role: "admin" | "user";
+};
+
+export type AdminDataQuiz = {
+  id: string;
+  title: string;
+  topic?: string;
+  owner_id: string | null;
+  is_public: boolean;
+  isDefault: boolean;
+  created_at: string;
+  questions: { count: number }[];
+  questionsList: ApiQuestion[];
+  description: string;
+  timerSeconds: number;
+};
+
+export type AdminDataRoom = {
+  id: string;
+  host_id: string | null;
+  created_at: string;
+  game_players: { count: number }[];
+};
+
+export type AdminDataVisit = {
+  _id?: string;
+  createdAt: string;
+};
+
+export type AdminData = {
+  profiles: AdminDataProfile[];
+  quizzes: AdminDataQuiz[];
+  rooms: AdminDataRoom[];
+  visits: AdminDataVisit[];
+};
+
+export async function fetchAdminData(): Promise<AdminData> {
+  return authFetch("/admin/data");
+}
+
+export async function toggleQuizDefault(quizId: string, isDefault: boolean): Promise<void> {
+  return authFetch(`/admin/quizzes/${quizId}/default`, {
+    method: "POST",
+    body: JSON.stringify({ isDefault }),
+  });
+}
+
+export async function adminEditQuiz(quizId: string, quizData: any): Promise<void> {
+  return authFetch(`/admin/quizzes/${quizId}`, {
+    method: "PUT",
+    body: JSON.stringify(quizData),
+  });
+}
+
+export async function adminDeleteQuiz(quizId: string): Promise<void> {
+  return authFetch(`/admin/quizzes/${quizId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function toggleUserAdminRole(email: string, makeAdmin: boolean): Promise<{ email: string; role: string }> {
+  return authFetch("/admin/users/role", {
+    method: "POST",
+    body: JSON.stringify({ email, role: makeAdmin ? "admin" : "user" }),
+  });
+}
+
+export async function masterDelete(target: "all" | "quizzes" | "users"): Promise<{ message: string }> {
+  return authFetch("/admin/master-delete", {
+    method: "POST",
+    body: JSON.stringify({ target }),
+  });
 }

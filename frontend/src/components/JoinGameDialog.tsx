@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchRoomByPin } from "@/lib/api";
 
 export function JoinGameDialog() {
   const [open, setOpen] = useState(false);
@@ -29,18 +29,18 @@ export function JoinGameDialog() {
       return;
     }
     setBusy(true);
-    const { data } = await supabase
-      .from("game_rooms")
-      .select("id")
-      .eq("pin", pin)
-      .eq("is_active", true)
-      .maybeSingle();
-    setBusy(false);
-    if (!data) {
+    try {
+      const room = await fetchRoomByPin(pin);
+      if (!room) {
+        toast.error("No active game found with that PIN");
+        return;
+      }
+      setStep("name");
+    } catch (err) {
       toast.error("No active game found with that PIN");
-      return;
+    } finally {
+      setBusy(false);
     }
-    setStep("name");
   }
 
   function enterGame() {

@@ -59,7 +59,7 @@ function PlayQuizPage() {
   });
 
   return (
-    <div className="min-h-screen">
+    <div className="flex-1">
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 py-10">
         {isLoading && <p className="text-center text-muted-foreground">Loading quiz…</p>}
